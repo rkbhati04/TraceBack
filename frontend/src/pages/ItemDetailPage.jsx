@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { claimsAPI } from '../api';
 import { useAuth } from '../context/AuthContext';
+import { useAuthGate } from '../hooks/useAuthGate';
+import { readPendingIntent, clearPendingIntent } from '../utils/pendingIntent';
 import { seedItems } from '../data/items';
 import './ItemDetail.css';
 
 export default function ItemDetailPage() {
   const { id } = useParams();
   const { user, isAuthenticated } = useAuth();
+  const { requireAuth } = useAuthGate();
 
   // Items are bundled with the app, so no fetch is needed.
   const item = seedItems.find((entry) => String(entry.id) === String(id));
@@ -19,8 +22,43 @@ export default function ItemDetailPage() {
   const [claimSuccess, setClaimSuccess] = useState('');
   const [claimError, setClaimError] = useState('');
 
+  // After signing in, resume a claim the visitor started before login.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const intent = readPendingIntent('claim');
+    if (intent && String(intent.itemId) === String(id)) {
+      if (intent.proof) setClaimProof(intent.proof);
+      setShowClaimForm(true);
+      clearPendingIntent();
+    }
+  }, [isAuthenticated, id]);
+
+  const handleClaimClick = () => {
+    if (!isAuthenticated) {
+      requireAuth({
+        type: 'claim',
+        redirectTo: `/items/${id}`,
+        itemId: id,
+        proof: claimProof,
+      });
+      return;
+    }
+    setShowClaimForm((v) => !v);
+  };
+
   const handleSubmitClaim = async (e) => {
     e.preventDefault();
+
+    if (!isAuthenticated) {
+      requireAuth({
+        type: 'claim',
+        redirectTo: `/items/${id}`,
+        itemId: id,
+        proof: claimProof,
+      });
+      return;
+    }
+
     if (!claimProof.trim()) {
       setClaimError('Please provide proof of ownership.');
       return;
@@ -78,7 +116,6 @@ export default function ItemDetailPage() {
   const typeClass = isLost ? 'lost' : 'found';
   const isOwner = user?.username === item.reporter?.username;
   const canClaim =
-    isAuthenticated &&
     !isOwner &&
     item.type === 'FOUND' &&
     item.status === 'ACTIVE';
@@ -136,11 +173,19 @@ export default function ItemDetailPage() {
                 {canClaim && !claimSuccess && (
                   <button
                     className="btn btn-found btn-lg"
-                    onClick={() => setShowClaimForm(!showClaimForm)}
+                    onClick={handleClaimClick}
                     id="btn-submit-claim"
                   >
                     {showClaimForm ? 'Cancel' : '🙋 Claim This Item'}
                   </button>
+                )}
+                {canClaim && !claimSuccess && !isAuthenticated && (
+                  <p
+                    className="text-muted"
+                    style={{ fontSize: 'var(--font-size-sm)', marginTop: 'var(--space-sm)' }}
+                  >
+                    You'll be asked to sign in to claim this item.
+                  </p>
                 )}
               </div>
 

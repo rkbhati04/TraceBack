@@ -59,13 +59,13 @@ function App() {
                 </AppLayout>
               }
             />
+            {/* Public preview pages: anyone can open them; the actions
+                inside redirect to login and resume afterwards. */}
             <Route
               path="/post-item"
               element={
                 <AppLayout>
-                  <ProtectedRoute>
-                    <PostItemPage />
-                  </ProtectedRoute>
+                  <PostItemPage />
                 </AppLayout>
               }
             />
@@ -73,9 +73,7 @@ function App() {
               path="/my-claims"
               element={
                 <AppLayout>
-                  <ProtectedRoute>
-                    <MyClaimsPage />
-                  </ProtectedRoute>
+                  <MyClaimsPage />
                 </AppLayout>
               }
             />

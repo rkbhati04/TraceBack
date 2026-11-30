@@ -23,16 +23,13 @@ export default function Navbar() {
           <Link to="/" className="nav-link" id="nav-browse">
             Browse Items
           </Link>
-          {isAuthenticated && (
-            <Link to="/post-item" className="nav-link" id="nav-post">
-              Post Item
-            </Link>
-          )}
-          {isAuthenticated && (
-            <Link to="/my-claims" className="nav-link" id="nav-claims">
-              My Claims
-            </Link>
-          )}
+          {/* Public preview pages: visible to everyone, actions gated. */}
+          <Link to="/post-item" className="nav-link" id="nav-post">
+            Post Item
+          </Link>
+          <Link to="/my-claims" className="nav-link" id="nav-claims">
+            My Claims
+          </Link>
           {isAdmin && (
             <Link to="/admin" className="nav-link nav-link-admin" id="nav-admin">
               Admin

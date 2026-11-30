@@ -36,9 +36,11 @@ API.interceptors.response.use(
       // Token may be expired — clean up and redirect to login
       localStorage.removeItem('traceback_token');
       localStorage.removeItem('traceback_user');
-      // Only redirect if not already on the login page
-      if (!window.location.pathname.includes('/login')) {
-        window.location.href = '/login';
+      // Only redirect if not already on an auth page, and remember where
+      // the visitor was so they can resume after signing in.
+      const current = window.location.pathname + window.location.search;
+      if (!current.startsWith('/login') && !current.startsWith('/register')) {
+        window.location.href = `/login?redirect=${encodeURIComponent(current)}`;
       }
     }
     return Promise.reject(error);

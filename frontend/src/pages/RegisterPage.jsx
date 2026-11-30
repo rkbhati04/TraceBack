@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
@@ -20,6 +20,11 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get('redirect');
+  const loginHref = redirect
+    ? `/login?redirect=${encodeURIComponent(redirect)}`
+    : '/login';
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -77,7 +82,7 @@ export default function RegisterPage() {
         password: form.password,
         phoneNumber: form.phoneNumber.trim() || undefined,
       });
-      navigate('/login', {
+      navigate(loginHref, {
         state: { message: 'Account created successfully! Please sign in.' },
       });
     } catch (err) {
@@ -194,7 +199,7 @@ export default function RegisterPage() {
 
         <p className="auth-footer">
           Already have an account?{' '}
-          <Link to="/login" className="auth-link">Sign in</Link>
+          <Link to={loginHref} className="auth-link">Sign in</Link>
         </p>
       </div>
     </div>

@@ -541,6 +541,12 @@ select.form-input {
   border: 1px solid rgba(45, 184, 127, 0.15);
 }
 
+.alert-info {
+  background-color: var(--color-info-light);
+  color: var(--color-info);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+}
+
 /* ---------- Modal/Overlay ---------- */
 .modal-overlay {
   position: fixed;

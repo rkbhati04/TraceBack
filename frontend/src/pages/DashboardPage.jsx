@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { seedItems } from '../data/items';
 import ItemCard from '../components/ItemCard';
 import './Dashboard.css';
@@ -12,7 +11,6 @@ export default function DashboardPage() {
   const [search, setSearch] = useState('');
   const [filterCategory, setFilterCategory] = useState('ALL');
   const [filterType, setFilterType] = useState('ALL');
-  const { isAuthenticated } = useAuth();
 
   // Items are bundled with the app, so the page renders immediately with
   // no API request. Edit `src/data/items.js` to change the catalogue.
@@ -54,11 +52,9 @@ export default function DashboardPage() {
               A community-powered platform to report and reclaim lost items.
               Post what you've lost or found and help reconnect people with their belongings.
             </p>
-            {isAuthenticated && (
-              <Link to="/post-item" className="btn btn-primary btn-lg" id="hero-post-btn">
-                + Report an Item
-              </Link>
-            )}
+            <Link to="/post-item" className="btn btn-primary btn-lg" id="hero-post-btn">
+              + Report an Item
+            </Link>
           </div>
           <div className="hero-stats">
             <div className="stat-card">

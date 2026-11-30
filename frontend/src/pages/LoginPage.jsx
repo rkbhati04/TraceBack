@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { safeRedirectPath } from '../utils/pendingIntent';
 import './Auth.css';
 
 const MAX_USERNAME = 50;
@@ -13,7 +14,17 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const successMessage = location.state?.message;
+
+  const redirectTo = safeRedirectPath(
+    searchParams.get('redirect') || location.state?.redirect,
+    '/'
+  );
+  const cameFromProtectedPage = redirectTo !== '/' && !successMessage;
+  const registerHref = searchParams.get('redirect')
+    ? `/register?redirect=${encodeURIComponent(searchParams.get('redirect'))}`
+    : '/register';
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -52,7 +63,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login({ username, password: form.password });
-      navigate('/');
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(describeError(err));
     } finally {
@@ -73,6 +84,11 @@ export default function LoginPage() {
         </div>
 
         {successMessage && <div className="alert alert-success">{successMessage}</div>}
+        {cameFromProtectedPage && (
+          <div className="alert alert-info">
+            Please sign in to continue — we'll take you right back.
+          </div>
+        )}
         {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit} className="auth-form" id="login-form" noValidate>
@@ -124,7 +140,7 @@ export default function LoginPage() {
 
         <p className="auth-footer">
           Don't have an account?{' '}
-          <Link to="/register" className="auth-link">Create one</Link>
+          <Link to={registerHref} className="auth-link">Create one</Link>
         </p>
       </div>
     </div>

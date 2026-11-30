@@ -1,22 +1,32 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { claimsAPI } from '../api';
+import { useAuth } from '../context/AuthContext';
+import { useAuthGate } from '../hooks/useAuthGate';
 import './MyClaims.css';
 
 export default function MyClaimsPage() {
   const [claims, setClaims] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { isAuthenticated } = useAuth();
+  const { goToLogin } = useAuthGate();
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setLoading(false);
+      return;
+    }
     fetchClaims();
-  }, []);
+  }, [isAuthenticated]);
 
   const fetchClaims = async () => {
     try {
       const res = await claimsAPI.getMyClaims();
       setClaims(res.data);
     } catch (err) {
+      // A 401 is handled by the API interceptor (redirect to login).
+      if (err.response?.status === 401) return;
       setError('Failed to load your claims.');
     } finally {
       setLoading(false);
@@ -40,6 +50,35 @@ export default function MyClaimsPage() {
       default: return '●';
     }
   };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="page-content">
+        <div className="container">
+          <div className="claims-header">
+            <h1 className="heading-2">My Claims</h1>
+            <p className="text-secondary">Track the status of your submitted claims</p>
+          </div>
+
+          <div className="empty-state">
+            <div className="icon">🔒</div>
+            <h3>Sign in to see your claims</h3>
+            <p>
+              Your claims are private. Sign in to track the status of the items
+              you've claimed — we'll bring you right back here.
+            </p>
+            <button
+              className="btn btn-primary mt-lg"
+              onClick={() => goToLogin('/my-claims')}
+              id="btn-claims-login"
+            >
+              Sign In
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

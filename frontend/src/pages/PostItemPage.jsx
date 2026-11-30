@@ -1,6 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { itemsAPI, uploadAPI } from '../api';
+import { useAuth } from '../context/AuthContext';
+import { useAuthGate } from '../hooks/useAuthGate';
+import { readPendingIntent, clearPendingIntent } from '../utils/pendingIntent';
 import './PostItem.css';
 
 const CATEGORIES = ['ELECTRONICS', 'DOCUMENTS', 'WALLET', 'KEYS', 'CLOTHING', 'BOOKS', 'OTHER'];
@@ -8,6 +11,8 @@ const CATEGORIES = ['ELECTRONICS', 'DOCUMENTS', 'WALLET', 'KEYS', 'CLOTHING', 'B
 export default function PostItemPage() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const { isAuthenticated } = useAuth();
+  const { requireAuth } = useAuthGate();
   const [form, setForm] = useState({
     title: '',
     description: '',
@@ -22,6 +27,18 @@ export default function PostItemPage() {
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState('');
   const [apiError, setApiError] = useState('');
+  const [restored, setRestored] = useState(false);
+
+  // If a guest filled this out and then signed in, restore their draft.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const intent = readPendingIntent('post-item');
+    if (intent?.draft) {
+      setForm((prev) => ({ ...prev, ...intent.draft }));
+      setRestored(true);
+      clearPendingIntent();
+    }
+  }, [isAuthenticated]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -77,6 +94,12 @@ export default function PostItemPage() {
       return;
     }
 
+    // Guests can fill the form, but publishing requires an account. Save the
+    // draft and send them to login; this page restores it on return.
+    if (!requireAuth({ type: 'post-item', redirectTo: '/post-item', draft: form })) {
+      return;
+    }
+
     setLoading(true);
     setApiError('');
 
@@ -129,6 +152,21 @@ export default function PostItemPage() {
               Provide details about the item you've lost or found.
             </p>
           </div>
+
+          {!isAuthenticated && (
+            <div className="alert alert-info mb-lg">
+              You're browsing as a guest. Fill out the form now — when you
+              submit, we'll save your draft and bring you back here after you
+              sign in.
+            </div>
+          )}
+
+          {restored && (
+            <div className="alert alert-success mb-lg">
+              Welcome back! Your draft was restored. Please re-attach your photo
+              if you added one, then submit.
+            </div>
+          )}
 
           {apiError && <div className="alert alert-error mb-lg">{apiError}</div>}
 
@@ -294,7 +332,11 @@ export default function PostItemPage() {
               disabled={loading}
               id="btn-submit-item"
             >
-              {loading ? uploadProgress || 'Posting...' : `Post ${form.type} Item`}
+              {loading
+                ? uploadProgress || 'Posting...'
+                : !isAuthenticated
+                  ? `Sign in & Post ${form.type} Item`
+                  : `Post ${form.type} Item`}
             </button>
           </form>
         </div>
