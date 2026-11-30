@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { STATIC_MODE } from '../config';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -24,17 +23,17 @@ export default function Navbar() {
           <Link to="/" className="nav-link" id="nav-browse">
             Browse Items
           </Link>
-          {!STATIC_MODE && isAuthenticated && (
+          {isAuthenticated && (
             <Link to="/post-item" className="nav-link" id="nav-post">
               Post Item
             </Link>
           )}
-          {!STATIC_MODE && isAuthenticated && (
+          {isAuthenticated && (
             <Link to="/my-claims" className="nav-link" id="nav-claims">
               My Claims
             </Link>
           )}
-          {!STATIC_MODE && isAdmin && (
+          {isAdmin && (
             <Link to="/admin" className="nav-link nav-link-admin" id="nav-admin">
               Admin
             </Link>
@@ -42,7 +41,7 @@ export default function Navbar() {
         </div>
 
         <div className="navbar-actions">
-          {STATIC_MODE ? null : isAuthenticated ? (
+          {isAuthenticated ? (
             <>
               <span className="navbar-user" id="navbar-username">
                 {user?.username}
@@ -68,16 +67,14 @@ export default function Navbar() {
         </div>
 
         {/* Mobile menu toggle */}
-        {!STATIC_MODE && (
-          <button className="mobile-toggle" id="mobile-menu-toggle" onClick={() => {
-            document.querySelector('.navbar-links')?.classList.toggle('open');
-            document.querySelector('.navbar-actions')?.classList.toggle('open');
-          }}>
-            <span></span>
-            <span></span>
-            <span></span>
-          </button>
-        )}
+        <button className="mobile-toggle" id="mobile-menu-toggle" onClick={() => {
+          document.querySelector('.navbar-links')?.classList.toggle('open');
+          document.querySelector('.navbar-actions')?.classList.toggle('open');
+        }}>
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </nav>
   );

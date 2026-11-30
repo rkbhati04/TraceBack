@@ -24,7 +24,15 @@ API.interceptors.request.use(
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const url = error.config?.url || '';
+    // Auth endpoints manage their own errors: a failed login/register must
+    // not trigger a redirect, and /auth/me is handled by AuthContext.
+    const isAuthEndpoint =
+      url.includes('/auth/login') ||
+      url.includes('/auth/register') ||
+      url.includes('/auth/me');
+
+    if (error.response && error.response.status === 401 && !isAuthEndpoint) {
       // Token may be expired — clean up and redirect to login
       localStorage.removeItem('traceback_token');
       localStorage.removeItem('traceback_user');

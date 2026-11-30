@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { seedItems } from '../data/items';
-import { STATIC_MODE } from '../config';
 import ItemCard from '../components/ItemCard';
 import './Dashboard.css';
 
@@ -55,7 +54,7 @@ export default function DashboardPage() {
               A community-powered platform to report and reclaim lost items.
               Post what you've lost or found and help reconnect people with their belongings.
             </p>
-            {!STATIC_MODE && isAuthenticated && (
+            {isAuthenticated && (
               <Link to="/post-item" className="btn btn-primary btn-lg" id="hero-post-btn">
                 + Report an Item
               </Link>

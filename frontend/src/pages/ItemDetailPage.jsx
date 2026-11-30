@@ -3,7 +3,6 @@ import { useParams, Link } from 'react-router-dom';
 import { claimsAPI } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { seedItems } from '../data/items';
-import { STATIC_MODE } from '../config';
 import './ItemDetail.css';
 
 export default function ItemDetailPage() {
@@ -79,7 +78,6 @@ export default function ItemDetailPage() {
   const typeClass = isLost ? 'lost' : 'found';
   const isOwner = user?.username === item.reporter?.username;
   const canClaim =
-    !STATIC_MODE &&
     isAuthenticated &&
     !isOwner &&
     item.type === 'FOUND' &&

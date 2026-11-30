@@ -3,6 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
+const MAX_USERNAME = 50;
+const MAX_EMAIL = 255;
+const MIN_PASSWORD = 8;
+const MAX_PASSWORD = 128;
+const MAX_PHONE = 30;
+
 export default function RegisterPage() {
   const [form, setForm] = useState({
     username: '',
@@ -20,40 +26,62 @@ export default function RegisterPage() {
     setError('');
   };
 
+  const describeError = (err) => {
+    if (err.code === 'ECONNABORTED') {
+      return 'The server took too long to respond. Please try again.';
+    }
+    if (!err.response) {
+      return 'Unable to reach the server. Check your connection and try again.';
+    }
+    if (err.response.status === 429) {
+      return (
+        err.response.data?.message ||
+        'Too many attempts. Please wait a few minutes and try again.'
+      );
+    }
+    const data = err.response.data;
+    if (data?.errors) {
+      // Field-level validation errors: { errors: { username: "msg", ... } }
+      return Object.entries(data.errors)
+        .map(([field, msg]) => `${field}: ${msg}`)
+        .join('. ');
+    }
+    if (err.response.status === 409) {
+      return data?.message || 'That username or email is already in use.';
+    }
+    return data?.message || 'Registration failed. Please try again.';
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (!form.username || !form.email || !form.password) {
+    const username = form.username.trim();
+    const email = form.email.trim();
+
+    if (!username || !email || !form.password) {
       setError('Please fill in all required fields.');
       return;
     }
 
-    if (form.password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (form.password.length < MIN_PASSWORD) {
+      setError(`Password must be at least ${MIN_PASSWORD} characters.`);
       return;
     }
 
     setLoading(true);
     try {
-      await register(form);
+      await register({
+        username,
+        email,
+        password: form.password,
+        phoneNumber: form.phoneNumber.trim() || undefined,
+      });
       navigate('/login', {
         state: { message: 'Account created successfully! Please sign in.' },
       });
     } catch (err) {
-      const data = err.response?.data;
-      if (data?.errors) {
-        // Backend returns field-level validation errors like { errors: { username: "msg", email: "msg" } }
-        const fieldMessages = Object.entries(data.errors)
-          .map(([field, msg]) => `${field}: ${msg}`)
-          .join('. ');
-        setError(fieldMessages);
-      } else {
-        setError(
-          data?.message ||
-            'Registration failed. Username or email may already be taken.'
-        );
-      }
+      setError(describeError(err));
     } finally {
       setLoading(false);
     }
@@ -75,7 +103,7 @@ export default function RegisterPage() {
 
         {error && <div className="alert alert-error">{error}</div>}
 
-        <form onSubmit={handleSubmit} className="auth-form" id="register-form">
+        <form onSubmit={handleSubmit} className="auth-form" id="register-form" noValidate>
           <div className="form-group">
             <label className="form-label" htmlFor="reg-username">
               Username <span className="required">*</span>
@@ -88,6 +116,12 @@ export default function RegisterPage() {
               value={form.username}
               onChange={handleChange}
               placeholder="Choose a username"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={MAX_USERNAME}
+              required
               autoFocus
             />
           </div>
@@ -104,6 +138,11 @@ export default function RegisterPage() {
               value={form.email}
               onChange={handleChange}
               placeholder="your@email.com"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={MAX_EMAIL}
+              required
             />
           </div>
 
@@ -118,8 +157,11 @@ export default function RegisterPage() {
               name="password"
               value={form.password}
               onChange={handleChange}
-              placeholder="Minimum 6 characters"
+              placeholder={`Minimum ${MIN_PASSWORD} characters`}
               autoComplete="new-password"
+              minLength={MIN_PASSWORD}
+              maxLength={MAX_PASSWORD}
+              required
             />
           </div>
 
@@ -135,6 +177,8 @@ export default function RegisterPage() {
               value={form.phoneNumber}
               onChange={handleChange}
               placeholder="Optional"
+              autoComplete="tel"
+              maxLength={MAX_PHONE}
             />
           </div>
 

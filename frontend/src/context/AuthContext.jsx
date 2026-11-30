@@ -4,23 +4,46 @@ import { STATIC_MODE } from '../config';
 
 const AuthContext = createContext(null);
 
+/**
+ * Decode a JWT payload without verifying the signature (verification is the
+ * server's job). Handles base64url encoding, which uses `-`/`_` instead of
+ * `+`/`/` and may omit padding.
+ */
+function decodeJwt(jwt) {
+  try {
+    const part = jwt.split('.')[1];
+    if (!part) return null;
+    const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const json = decodeURIComponent(
+      atob(padded)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    const payload = JSON.parse(json);
+    return {
+      username: payload.sub,
+      role: payload.role || null,
+      exp: payload.exp,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('traceback_token'));
   const [loading, setLoading] = useState(true);
 
-  // Decode JWT to extract basic user info (username, role)
-  const decodeToken = useCallback((jwt) => {
-    try {
-      const payload = JSON.parse(atob(jwt.split('.')[1]));
-      return {
-        username: payload.sub,
-        role: payload.role || null,
-        exp: payload.exp,
-      };
-    } catch {
-      return null;
-    }
+  const decodeToken = useCallback((jwt) => decodeJwt(jwt), []);
+
+  const clearSession = useCallback(() => {
+    localStorage.removeItem('traceback_token');
+    localStorage.removeItem('traceback_user');
+    setToken(null);
+    setUser(null);
   }, []);
 
   // Try to load user info from token on mount
@@ -40,14 +63,20 @@ export function AuthProvider({ children }) {
           .then((res) => {
             setUser(res.data);
           })
-          .catch(() => {
-            // Fallback to decoded token info
-            setUser(decoded);
+          .catch((err) => {
+            // If the server explicitly rejects the token, drop the session.
+            // Otherwise (e.g. backend unreachable) fall back to the payload;
+            // the server still enforces auth on every real request.
+            if (err.response?.status === 401) {
+              clearSession();
+            } else {
+              setUser(decoded);
+            }
           })
           .finally(() => setLoading(false));
       } else {
         // Token expired — clean up
-        logout();
+        clearSession();
         setLoading(false);
       }
     } else {
@@ -80,10 +109,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    localStorage.removeItem('traceback_token');
-    localStorage.removeItem('traceback_user');
-    setToken(null);
-    setUser(null);
+    clearSession();
   };
 
   const isAuthenticated = !!token && !!user;
