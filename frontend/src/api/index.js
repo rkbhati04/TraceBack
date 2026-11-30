@@ -1,11 +1,11 @@
 import axios from 'axios';
-import { supabase } from './supabaseClient';
 
 const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 15000,
 });
 
 // Request interceptor — attach JWT token from localStorage
@@ -71,6 +71,10 @@ export const uploadAPI = {
     const fileExt = file.name.split('.').pop();
     const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
     const filePath = `public/${fileName}`;
+
+    // Load the Supabase SDK only when an upload actually happens, so it
+    // stays out of the initial bundle.
+    const { supabase } = await import('./supabaseClient');
 
     // Upload to Supabase 'items' bucket
     const { data, error } = await supabase.storage

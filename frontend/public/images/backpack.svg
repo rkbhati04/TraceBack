@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Backpack">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#4C1D95"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="250" r="170" fill="#ffffff" opacity="0.08"/>
+  <path d="M340 160c0-22 26-40 60-40s60 18 60 40" fill="none" stroke="#ffffff" stroke-width="12" opacity="0.85"/>
+  <rect x="315" y="160" width="170" height="210" rx="36" fill="none" stroke="#ffffff" stroke-width="12" opacity="0.92"/>
+  <path d="M315 250h170" stroke="#ffffff" stroke-width="12" opacity="0.92"/>
+  <rect x="370" y="285" width="60" height="50" rx="10" fill="#ffffff" opacity="0.8"/>
+</svg>

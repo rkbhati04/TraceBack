@@ -1,17 +1,17 @@
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { itemsAPI, claimsAPI } from '../api';
+import { useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { claimsAPI } from '../api';
 import { useAuth } from '../context/AuthContext';
+import { seedItems } from '../data/items';
+import { STATIC_MODE } from '../config';
 import './ItemDetail.css';
 
 export default function ItemDetailPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { user, isAuthenticated, isAdmin } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
-  const [item, setItem] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  // Items are bundled with the app, so no fetch is needed.
+  const item = seedItems.find((entry) => String(entry.id) === String(id));
 
   // Claim form state
   const [showClaimForm, setShowClaimForm] = useState(false);
@@ -19,21 +19,6 @@ export default function ItemDetailPage() {
   const [claimLoading, setClaimLoading] = useState(false);
   const [claimSuccess, setClaimSuccess] = useState('');
   const [claimError, setClaimError] = useState('');
-
-  useEffect(() => {
-    fetchItem();
-  }, [id]);
-
-  const fetchItem = async () => {
-    try {
-      const res = await itemsAPI.getById(id);
-      setItem(res.data);
-    } catch (err) {
-      setError('Item not found or could not be loaded.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSubmitClaim = async (e) => {
     e.preventDefault();
@@ -58,16 +43,6 @@ export default function ItemDetailPage() {
     }
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm('Are you sure you want to delete this item?')) return;
-    try {
-      await itemsAPI.delete(id);
-      navigate('/');
-    } catch (err) {
-      setError('Failed to delete item.');
-    }
-  };
-
   const formatDate = (dateStr) => {
     if (!dateStr) return 'N/A';
     return new Date(dateStr).toLocaleDateString('en-US', {
@@ -89,19 +64,10 @@ export default function ItemDetailPage() {
     return url;
   };
 
-  if (loading) {
-    return (
-      <div className="loading-container page-content">
-        <div className="loader"></div>
-        <p>Loading item details...</p>
-      </div>
-    );
-  }
-
-  if (error) {
+  if (!item) {
     return (
       <div className="page-content container">
-        <div className="alert alert-error">{error}</div>
+        <div className="alert alert-error">Item not found.</div>
         <Link to="/" className="btn btn-outline mt-md">
           ← Back to Dashboard
         </Link>
@@ -109,13 +75,11 @@ export default function ItemDetailPage() {
     );
   }
 
-  if (!item) return null;
-
   const isLost = item.type === 'LOST';
   const typeClass = isLost ? 'lost' : 'found';
   const isOwner = user?.username === item.reporter?.username;
-  const canDelete = isOwner || isAdmin;
   const canClaim =
+    !STATIC_MODE &&
     isAuthenticated &&
     !isOwner &&
     item.type === 'FOUND' &&
@@ -178,16 +142,6 @@ export default function ItemDetailPage() {
                     id="btn-submit-claim"
                   >
                     {showClaimForm ? 'Cancel' : '🙋 Claim This Item'}
-                  </button>
-                )}
-
-                {canDelete && (
-                  <button
-                    className="btn btn-danger btn-sm"
-                    onClick={handleDelete}
-                    id="btn-delete-item"
-                  >
-                    Delete Item
                   </button>
                 )}
               </div>

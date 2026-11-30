@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Book">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22C55E"/>
+      <stop offset="1" stop-color="#14532D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="400" cy="250" r="170" fill="#ffffff" opacity="0.08"/>
+  <path d="M330 150h130a20 20 0 0 1 20 20v180a20 20 0 0 1-20 20H330z" fill="none" stroke="#ffffff" stroke-width="12" opacity="0.92"/>
+  <path d="M330 150c-18 0-30 12-30 30v150c0 18 12 30 30 30" fill="none" stroke="#ffffff" stroke-width="12" opacity="0.92"/>
+  <path d="M360 210h80M360 245h80M360 280h55" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+</svg>

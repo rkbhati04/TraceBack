@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authAPI } from '../api';
+import { STATIC_MODE } from '../config';
 
 const AuthContext = createContext(null);
 
@@ -27,6 +28,13 @@ export function AuthProvider({ children }) {
     if (token) {
       const decoded = decodeToken(token);
       if (decoded && decoded.exp * 1000 > Date.now()) {
+        // In static mode, trust the token payload and skip the network
+        // call so the public site never touches the API on load.
+        if (STATIC_MODE) {
+          setUser(decoded);
+          setLoading(false);
+          return;
+        }
         // Try to fetch full user info from /auth/me endpoint
         authAPI.me()
           .then((res) => {
