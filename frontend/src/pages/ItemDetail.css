@@ -1,36 +1,24 @@
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-xl);
-  transition: color var(--transition-fast);
-}
-
-.back-link:hover {
-  color: var(--color-text-primary);
-}
-
+/* Hallmark · theme: Ink · genre: editorial · posture: restrained · v2.0.0 */
 .item-detail {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 
 .item-detail-main {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0;
 }
 
 .detail-image {
-  background: var(--color-bg);
+  background: var(--color-paper-2);
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 400px;
+  min-height: 420px;
+  border-right: var(--rule-hair) solid var(--color-rule);
 }
 
 .detail-image img {
@@ -40,109 +28,94 @@
 }
 
 .detail-content {
-  padding: var(--space-2xl);
+  padding: clamp(var(--space-lg), 4vw, 40px);
+  min-width: 0;
 }
 
 .detail-badges {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-sm);
   margin-bottom: var(--space-md);
 }
 
 .detail-title {
-  font-size: var(--font-size-3xl);
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.05;
   margin-bottom: var(--space-xs);
-  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
 }
 
 .detail-category {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin-bottom: var(--space-lg);
 }
 
 .detail-description {
-  font-size: var(--font-size-base);
+  font-size: var(--text-base);
   color: var(--color-text-secondary);
-  line-height: 1.7;
+  line-height: 1.65;
   margin-bottom: var(--space-xl);
 }
 
+/* Facts as a ruled table, not a grey box */
 .detail-meta-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-md);
+  gap: var(--space-md) var(--space-lg);
   margin-bottom: var(--space-xl);
-  padding: var(--space-lg);
-  background: var(--color-bg);
-  border-radius: var(--radius-md);
+  padding: var(--space-md) 0;
+  border-top: var(--rule-hair) solid var(--color-ink);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
 .detail-meta-item {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.meta-label {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.meta-value {
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  color: var(--color-text-primary);
+  min-width: 0;
 }
 
 .detail-actions {
   display: flex;
   gap: var(--space-md);
   flex-wrap: wrap;
+  align-items: center;
 }
 
-/* Claim Form */
+/* Claim form */
 .claim-form {
   margin-top: var(--space-xl);
   padding: var(--space-xl);
-  background: var(--color-bg);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-md);
 }
 
 .claim-form h3 {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-size: var(--text-xl);
   margin-bottom: var(--space-xs);
 }
 
 /* Responsive */
 @media (max-width: 768px) {
   .item-detail-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .detail-image {
     min-height: 250px;
+    border-right: none;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
   }
 
   .detail-content {
     padding: var(--space-lg);
   }
 
-  .detail-title {
-    font-size: var(--font-size-2xl);
-  }
-
   .detail-meta-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

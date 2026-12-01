@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { seedItems } from '../data/items';
 import ItemCard from '../components/ItemCard';
+import Icon from '../components/Icon';
 import './Dashboard.css';
 
 const CATEGORIES = ['ALL', 'ELECTRONICS', 'DOCUMENTS', 'WALLET', 'KEYS', 'CLOTHING', 'BOOKS', 'OTHER'];
@@ -44,30 +45,34 @@ export default function DashboardPage() {
         <div className="container">
           <div className="hero-content animate-fade-in-up">
             <h1 className="hero-title">
-              Find What's Lost.
+              Find what’s lost.
               <br />
-              <span className="hero-highlight">Return What's Found.</span>
+              Return what’s found.
             </h1>
             <p className="hero-subtitle">
-              A community-powered platform to report and reclaim lost items.
-              Post what you've lost or found and help reconnect people with their belongings.
+              A community desk for lost and found items.
             </p>
-            <Link to="/post-item" className="btn btn-primary btn-lg" id="hero-post-btn">
-              + Report an Item
-            </Link>
+            <div className="hero-actions">
+              <Link to="/post-item" className="btn btn-primary btn-lg" id="hero-post-btn">
+                <Icon name="plus" size={18} /> Report an item
+              </Link>
+              <a href="#catalogue" className="btn btn-outline btn-lg">
+                Browse the list
+              </a>
+            </div>
           </div>
           <div className="hero-stats">
             <div className="stat-card">
               <span className="stat-number">{totalLost}</span>
-              <span className="stat-label">Lost Items</span>
+              <span className="stat-label">Lost items</span>
             </div>
             <div className="stat-card">
               <span className="stat-number">{totalFound}</span>
-              <span className="stat-label">Found Items</span>
+              <span className="stat-label">Found items</span>
             </div>
             <div className="stat-card">
               <span className="stat-number">{totalResolved}</span>
-              <span className="stat-label">Resolved</span>
+              <span className="stat-label">Returned to owners</span>
             </div>
           </div>
         </div>
@@ -77,10 +82,7 @@ export default function DashboardPage() {
       <section className="container mt-2xl">
         <div className="filters-bar" id="filters-bar">
           <div className="search-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
+            <Icon name="search" size={18} />
             <input
               className="search-input"
               type="text"
@@ -120,10 +122,12 @@ export default function DashboardPage() {
       </section>
 
       {/* Items Grid */}
-      <section className="container mt-lg">
+      <section className="container mt-lg" id="catalogue">
         {filteredItems.length === 0 ? (
           <div className="empty-state">
-            <div className="icon">📦</div>
+            <div className="empty-state-seal">
+              <Icon name="search" size={28} />
+            </div>
             <h3>No items found</h3>
             <p>
               {search || filterCategory !== 'ALL' || filterType !== 'ALL'
@@ -133,7 +137,7 @@ export default function DashboardPage() {
           </div>
         ) : (
           <>
-            <p className="results-count text-muted" style={{ marginBottom: 'var(--space-md)' }}>
+            <p className="results-count" style={{ marginBottom: 'var(--space-md)' }}>
               Showing {filteredItems.length} of {items.length} items
             </p>
             <div className="items-grid">

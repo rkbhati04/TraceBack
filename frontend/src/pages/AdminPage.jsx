@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { claimsAPI } from '../api';
+import Icon from '../components/Icon';
 import './AdminPanel.css';
+
+const STATUS_ICON = { PENDING: 'clock', APPROVED: 'check', REJECTED: 'x' };
 
 export default function AdminPage() {
   const [claims, setClaims] = useState([]);
@@ -55,11 +58,14 @@ export default function AdminPage() {
     return c.status === filter;
   });
 
+  const titleCase = (value) =>
+    value ? value.charAt(0) + value.slice(1).toLowerCase() : '';
+
   if (loading) {
     return (
       <div className="loading-container page-content">
         <div className="loader"></div>
-        <p>Loading claims...</p>
+        <p>Loading claims…</p>
       </div>
     );
   }
@@ -69,8 +75,8 @@ export default function AdminPage() {
       <div className="container">
         <div className="admin-header">
           <div>
-            <h1 className="heading-2">Admin Panel</h1>
-            <p className="text-secondary">Manage and review submitted claims</p>
+            <h1 className="heading-2">Admin panel</h1>
+            <p className="text-secondary">Review and settle submitted claims</p>
           </div>
           <div className="admin-filters">
             {['ALL', 'PENDING', 'APPROVED', 'REJECTED'].map((f) => (
@@ -90,7 +96,9 @@ export default function AdminPage() {
 
         {filteredClaims.length === 0 ? (
           <div className="empty-state">
-            <div className="icon">⚖️</div>
+            <div className="empty-state-seal">
+              <Icon name="scale" size={28} />
+            </div>
             <h3>No claims to review</h3>
             <p>
               {filter !== 'ALL'
@@ -119,9 +127,9 @@ export default function AdminPage() {
                     </Link>
                     <div className="flex gap-sm mt-sm">
                       <span className={`badge badge-${claim.item?.type?.toLowerCase()}`}>
-                        {claim.item?.type}
+                        {titleCase(claim.item?.type)}
                       </span>
-                      <span className="text-muted" style={{ fontSize: 'var(--font-size-xs)' }}>
+                      <span className="text-muted" style={{ fontSize: 'var(--text-xs)' }}>
                         {claim.item?.category}
                       </span>
                     </div>
@@ -129,27 +137,28 @@ export default function AdminPage() {
 
                   {/* Claimer Info */}
                   <div className="admin-claim-section">
-                    <span className="section-label">Claimed By</span>
+                    <span className="section-label">Claimed by</span>
                     <span className="admin-claimer-name">
                       {claim.claimer?.username || 'Unknown'}
                     </span>
-                    <span className="text-muted" style={{ fontSize: 'var(--font-size-xs)' }}>
+                    <span className="text-muted" style={{ fontSize: 'var(--text-xs)' }}>
                       {claim.claimer?.email}
                     </span>
                   </div>
 
                   {/* Proof */}
                   <div className="admin-claim-section admin-claim-proof">
-                    <span className="section-label">Proof of Ownership</span>
+                    <span className="section-label">Proof of ownership</span>
                     <p className="admin-proof-text">{claim.proofOfOwnership}</p>
                   </div>
 
                   {/* Status & Actions */}
                   <div className="admin-claim-actions">
-                    <span className={`badge badge-${claim.status?.toLowerCase()}`}>
-                      {claim.status}
+                    <span className={`status-pill status-pill--${claim.status?.toLowerCase()}`}>
+                      <Icon name={STATUS_ICON[claim.status] || 'clock'} size={13} />
+                      {titleCase(claim.status)}
                     </span>
-                    <span className="text-muted" style={{ fontSize: 'var(--font-size-xs)' }}>
+                    <span className="text-muted" style={{ fontSize: 'var(--text-xs)' }}>
                       {formatDate(claim.createdAt)}
                     </span>
 
@@ -161,7 +170,13 @@ export default function AdminPage() {
                           disabled={actionLoading === claim.id}
                           id={`approve-${claim.id}`}
                         >
-                          {actionLoading === claim.id ? '...' : '✓ Approve'}
+                          {actionLoading === claim.id ? (
+                            '…'
+                          ) : (
+                            <>
+                              <Icon name="check" size={14} /> Approve
+                            </>
+                          )}
                         </button>
                         <button
                           className="btn btn-danger btn-sm"
@@ -169,7 +184,13 @@ export default function AdminPage() {
                           disabled={actionLoading === claim.id}
                           id={`reject-${claim.id}`}
                         >
-                          {actionLoading === claim.id ? '...' : '✕ Reject'}
+                          {actionLoading === claim.id ? (
+                            '…'
+                          ) : (
+                            <>
+                              <Icon name="x" size={14} /> Reject
+                            </>
+                          )}
                         </button>
                       </div>
                     )}

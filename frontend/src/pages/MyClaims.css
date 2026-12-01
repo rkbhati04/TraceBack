@@ -1,9 +1,12 @@
+/* Hallmark · theme: Ink · genre: editorial · posture: restrained · v2.0.0 */
 .claims-header {
   margin-bottom: var(--space-xl);
+  padding-bottom: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-ink);
 }
 
 .claims-header p {
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   margin-top: var(--space-xs);
 }
 
@@ -14,35 +17,41 @@
 }
 
 .claim-card {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
 }
 
 .claim-card:hover {
-  transform: none;
+  border-color: var(--color-ink-2);
 }
 
 .claim-card-content {
   padding: var(--space-lg);
   display: grid;
-  grid-template-columns: 1fr 1.5fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
   gap: var(--space-xl);
   align-items: center;
 }
 
 .claim-item-title {
-  font-size: var(--font-size-base);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
   color: var(--color-text-primary);
-  transition: color var(--transition-fast);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--transition-fast);
 }
 
 .claim-item-title:hover {
-  color: var(--color-found-dark);
+  text-decoration-color: var(--color-accent);
 }
 
 .claim-item-meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-sm);
   margin-top: var(--space-xs);
 }
@@ -50,14 +59,19 @@
 .claim-details {
   display: flex;
   gap: var(--space-xl);
+  min-width: 0;
 }
 
 .claim-proof {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .proof-text {
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
   line-height: 1.5;
   display: -webkit-box;
@@ -68,24 +82,20 @@
 
 .claim-submitted {
   min-width: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .claim-status-section {
-  min-width: 120px;
+  min-width: 110px;
   display: flex;
   justify-content: flex-end;
 }
 
-.claim-status-badge {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  font-size: var(--font-size-xs);
-}
-
 @media (max-width: 768px) {
   .claim-card-content {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-md);
   }
 

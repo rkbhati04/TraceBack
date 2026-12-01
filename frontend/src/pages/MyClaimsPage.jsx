@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { claimsAPI } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useAuthGate } from '../hooks/useAuthGate';
+import Icon from '../components/Icon';
 import './MyClaims.css';
 
 export default function MyClaimsPage() {
@@ -44,35 +45,40 @@ export default function MyClaimsPage() {
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'PENDING': return '⏳';
-      case 'APPROVED': return '✅';
-      case 'REJECTED': return '❌';
-      default: return '●';
+      case 'PENDING': return 'clock';
+      case 'APPROVED': return 'check';
+      case 'REJECTED': return 'x';
+      default: return 'clock';
     }
   };
+
+  const titleCase = (value) =>
+    value ? value.charAt(0) + value.slice(1).toLowerCase() : '';
 
   if (!isAuthenticated) {
     return (
       <div className="page-content">
         <div className="container">
           <div className="claims-header">
-            <h1 className="heading-2">My Claims</h1>
-            <p className="text-secondary">Track the status of your submitted claims</p>
+            <h1 className="heading-2">My claims</h1>
+            <p className="text-secondary">Track the status of the items you have claimed</p>
           </div>
 
-          <div className="empty-state">
-            <div className="icon">🔒</div>
+          <div className="guest-panel">
+            <div className="seal">
+              <Icon name="lock" size={26} />
+            </div>
             <h3>Sign in to see your claims</h3>
             <p>
               Your claims are private. Sign in to track the status of the items
-              you've claimed — we'll bring you right back here.
+              you have claimed, and we’ll bring you right back here.
             </p>
             <button
               className="btn btn-primary mt-lg"
               onClick={() => goToLogin('/my-claims')}
               id="btn-claims-login"
             >
-              Sign In
+              <Icon name="user" size={16} /> Sign in
             </button>
           </div>
         </div>
@@ -84,7 +90,7 @@ export default function MyClaimsPage() {
     return (
       <div className="loading-container page-content">
         <div className="loader"></div>
-        <p>Loading your claims...</p>
+        <p>Loading your claims…</p>
       </div>
     );
   }
@@ -93,15 +99,17 @@ export default function MyClaimsPage() {
     <div className="page-content">
       <div className="container">
         <div className="claims-header">
-          <h1 className="heading-2">My Claims</h1>
-          <p className="text-secondary">Track the status of your submitted claims</p>
+          <h1 className="heading-2">My claims</h1>
+          <p className="text-secondary">Track the status of the items you have claimed</p>
         </div>
 
         {error && <div className="alert alert-error mb-lg">{error}</div>}
 
         {claims.length === 0 ? (
           <div className="empty-state">
-            <div className="icon">📋</div>
+            <div className="empty-state-seal">
+              <Icon name="ticket" size={28} />
+            </div>
             <h3>No claims yet</h3>
             <p>
               When you submit a claim on a found item, it will appear here.
@@ -129,9 +137,9 @@ export default function MyClaimsPage() {
                     </Link>
                     <div className="claim-item-meta">
                       <span className={`badge badge-${claim.item?.type?.toLowerCase()}`}>
-                        {claim.item?.type}
+                        {titleCase(claim.item?.type)}
                       </span>
-                      <span className="text-muted" style={{ fontSize: 'var(--font-size-xs)' }}>
+                      <span className="text-muted" style={{ fontSize: 'var(--text-xs)' }}>
                         {claim.item?.location}
                       </span>
                     </div>
@@ -139,7 +147,7 @@ export default function MyClaimsPage() {
 
                   <div className="claim-details">
                     <div className="claim-proof">
-                      <span className="meta-label">Your Proof</span>
+                      <span className="meta-label">Your proof</span>
                       <p className="proof-text">{claim.proofOfOwnership}</p>
                     </div>
                     <div className="claim-submitted">
@@ -149,8 +157,9 @@ export default function MyClaimsPage() {
                   </div>
 
                   <div className="claim-status-section">
-                    <span className={`claim-status-badge badge badge-${claim.status?.toLowerCase()}`}>
-                      {getStatusIcon(claim.status)} {claim.status}
+                    <span className={`status-pill status-pill--${claim.status?.toLowerCase()}`}>
+                      <Icon name={getStatusIcon(claim.status)} size={13} />
+                      {titleCase(claim.status)}
                     </span>
                   </div>
                 </div>

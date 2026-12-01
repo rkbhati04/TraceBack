@@ -8,7 +8,7 @@ export function savePendingIntent(intent) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ ...intent, createdAt: Date.now() }));
   } catch {
-    // Storage unavailable (private mode/quota) — the redirect still works,
+    // Storage unavailable (private mode/quota). The redirect still works,
     // the visitor just has to re-enter their details.
   }
 }

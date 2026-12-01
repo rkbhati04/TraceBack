@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { claimsAPI } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useAuthGate } from '../hooks/useAuthGate';
+import Icon from '../components/Icon';
 import { readPendingIntent, clearPendingIntent } from '../utils/pendingIntent';
 import { seedItems } from '../data/items';
 import './ItemDetail.css';
@@ -95,6 +96,9 @@ export default function ItemDetailPage() {
     return cat.charAt(0) + cat.slice(1).toLowerCase();
   };
 
+  const titleCase = (value) =>
+    value ? value.charAt(0) + value.slice(1).toLowerCase() : '';
+
   const getImageUrl = (url) => {
     if (!url) return null;
     if (url.startsWith('/uploads/')) return `http://localhost:8080${url}`;
@@ -106,7 +110,7 @@ export default function ItemDetailPage() {
       <div className="page-content container">
         <div className="alert alert-error">Item not found.</div>
         <Link to="/" className="btn btn-outline mt-md">
-          ← Back to Dashboard
+          <Icon name="arrowLeft" size={16} /> Back to Browse
         </Link>
       </div>
     );
@@ -124,7 +128,7 @@ export default function ItemDetailPage() {
     <div className="page-content">
       <div className="container">
         <Link to="/" className="back-link" id="back-to-dashboard">
-          ← Back to Browse
+          <Icon name="arrowLeft" size={16} /> Back to Browse
         </Link>
 
         <div className="item-detail animate-fade-in-up">
@@ -139,9 +143,9 @@ export default function ItemDetailPage() {
             {/* Content */}
             <div className="detail-content">
               <div className="detail-badges">
-                <span className={`badge badge-${typeClass}`}>{item.type}</span>
+                <span className={`badge badge-${typeClass}`}>{titleCase(item.type)}</span>
                 <span className={`badge badge-${item.status?.toLowerCase()}`}>
-                  {item.status}
+                  {titleCase(item.status)}
                 </span>
               </div>
 
@@ -176,15 +180,16 @@ export default function ItemDetailPage() {
                     onClick={handleClaimClick}
                     id="btn-submit-claim"
                   >
-                    {showClaimForm ? 'Cancel' : '🙋 Claim This Item'}
+                    <Icon name={showClaimForm ? 'x' : 'ticket'} size={18} />
+                    {showClaimForm ? 'Cancel' : 'Claim This Item'}
                   </button>
                 )}
                 {canClaim && !claimSuccess && !isAuthenticated && (
                   <p
                     className="text-muted"
-                    style={{ fontSize: 'var(--font-size-sm)', marginTop: 'var(--space-sm)' }}
+                    style={{ fontSize: 'var(--text-sm)', marginTop: 'var(--space-sm)' }}
                   >
-                    You'll be asked to sign in to claim this item.
+                    You’ll be asked to sign in to claim this item.
                   </p>
                 )}
               </div>
@@ -201,8 +206,8 @@ export default function ItemDetailPage() {
                   className="claim-form animate-fade-in-up"
                   id="claim-form"
                 >
-                  <h3>Submit Your Claim</h3>
-                  <p className="text-secondary" style={{ fontSize: 'var(--font-size-sm)', marginBottom: 'var(--space-md)' }}>
+                  <h3>Submit your claim</h3>
+                  <p className="text-secondary" style={{ fontSize: 'var(--text-sm)', marginBottom: 'var(--space-md)' }}>
                     Please describe why you believe this item belongs to you. Include any identifying details.
                   </p>
                   {claimError && (
@@ -217,7 +222,7 @@ export default function ItemDetailPage() {
                       id="proof-of-ownership"
                       value={claimProof}
                       onChange={(e) => setClaimProof(e.target.value)}
-                      placeholder="Describe the item in detail — color, brand, unique marks, contents, etc."
+                      placeholder="Describe the item in detail: colour, brand, unique marks, contents."
                       rows={4}
                     />
                   </div>
@@ -227,7 +232,7 @@ export default function ItemDetailPage() {
                     disabled={claimLoading}
                     id="btn-confirm-claim"
                   >
-                    {claimLoading ? 'Submitting...' : 'Submit Claim'}
+                    {claimLoading ? 'Submitting…' : 'Submit Claim'}
                   </button>
                 </form>
               )}

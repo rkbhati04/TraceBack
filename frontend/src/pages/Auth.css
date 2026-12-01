@@ -1,23 +1,33 @@
+/* Hallmark · theme: Ink · genre: editorial · posture: restrained · v2.0.0 */
 .auth-page {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-lg);
-  background:
-    radial-gradient(ellipse at top left, var(--color-found-light) 0%, transparent 50%),
-    radial-gradient(ellipse at bottom right, var(--color-lost-light) 0%, transparent 50%),
-    var(--color-bg);
+  background: var(--color-paper);
 }
 
 .auth-container {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-2xl);
+  position: relative;
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  padding: clamp(28px, 5vw, 44px);
   width: 100%;
   max-width: 440px;
-  box-shadow: var(--shadow-lg);
+}
+
+/* A single ink rule, like the top of a printed form. */
+.auth-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-ink);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .auth-header {
@@ -29,20 +39,25 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  font-size: var(--font-size-lg);
-  font-weight: 800;
-  color: var(--color-text-primary);
   margin-bottom: var(--space-lg);
+  color: var(--color-text-primary);
+}
+
+.auth-brand-name {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
 }
 
 .auth-header h1 {
-  font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-size: var(--text-3xl);
   margin-bottom: var(--space-xs);
+  text-wrap: balance;
 }
 
 .auth-header p {
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
 }
 
 .auth-form {
@@ -56,19 +71,22 @@
 
 .auth-footer {
   text-align: center;
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
   margin-top: var(--space-xl);
 }
 
 .auth-link {
-  color: var(--color-found-dark);
+  color: var(--color-text-primary);
   font-weight: 600;
-  transition: color var(--transition-fast);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
 }
 
 .auth-link:hover {
-  color: var(--color-found);
+  text-decoration-color: var(--color-accent);
 }
 
 .required {
@@ -82,6 +100,5 @@
 @media (max-width: 480px) {
   .auth-container {
     padding: var(--space-xl);
-    border-radius: var(--radius-lg);
   }
 }

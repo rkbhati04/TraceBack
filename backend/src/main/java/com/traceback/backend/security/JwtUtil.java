@@ -2,8 +2,8 @@ package com.traceback.backend.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,7 +23,8 @@ public class JwtUtil {
     private Key getSigningKey() {
         byte[] keyBytes = io.jsonwebtoken.io.Decoders.BASE64.decode(secretString);
         return Keys.hmacShaKeyFor(keyBytes);
-    }    
+    }
+
     // Token validity: 24 hours
     private static final long JWT_TOKEN_VALIDITY = 24 * 60 * 60 * 1000;
 
@@ -52,15 +53,18 @@ public class JwtUtil {
         return extractExpiration(token).before(new Date());
     }
 
-    // Generate token for user
+    /**
+     * Generate a token for an authenticated user, embedding their role so the
+     * frontend can render admin-only UI without an extra request.
+     */
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> claims = new HashMap<>();
+        String role = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .findFirst()
+                .orElse("ROLE_USER");
+        claims.put("role", role);
         return createToken(claims, userDetails.getUsername());
-    }
-    
-    public String generateToken(String username) {
-        Map<String, Object> claims = new HashMap<>();
-        return createToken(claims, username);
     }
 
     // While creating the token -

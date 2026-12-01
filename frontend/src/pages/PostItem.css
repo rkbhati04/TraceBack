@@ -1,10 +1,24 @@
+/* Hallmark · theme: Ink · genre: editorial · posture: restrained · v2.0.0 */
 .post-item-container {
+  position: relative;
   max-width: 680px;
   margin: 0 auto;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-2xl);
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  padding: clamp(var(--space-lg), 5vw, 40px);
+  overflow: hidden;
+}
+
+/* One ink rule at the top of the form. */
+.post-item-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-ink);
 }
 
 .post-item-header {
@@ -12,53 +26,8 @@
 }
 
 .post-item-header p {
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   margin-top: var(--space-xs);
-}
-
-/* Type Selector */
-.type-selector {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-md);
-  margin-bottom: var(--space-xl);
-}
-
-.type-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-lg);
-  background: var(--color-bg);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  transition: all var(--transition-fast);
-  cursor: pointer;
-}
-
-.type-btn:hover {
-  border-color: var(--color-text-muted);
-}
-
-.type-btn.active.lost {
-  background: var(--color-lost-light);
-  border-color: var(--color-lost);
-}
-
-.type-btn.active.found {
-  background: var(--color-found-light);
-  border-color: var(--color-found);
-}
-
-.type-icon {
-  font-size: 1.5rem;
-}
-
-.type-label {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 /* Form Grid */
@@ -70,42 +39,56 @@
 
 /* Image Upload */
 .image-upload-area {
-  border: 2px dashed var(--color-border);
-  border-radius: var(--radius-lg);
+  border: var(--rule-hair) dashed var(--color-rule);
+  border-radius: var(--radius-md);
   padding: var(--space-2xl) var(--space-lg);
   text-align: center;
   cursor: pointer;
-  transition: all var(--transition-fast);
-  background: var(--color-bg);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  background: var(--color-paper-2);
 }
 
 .image-upload-area:hover {
-  border-color: var(--color-text-muted);
-  background: var(--color-surface);
+  border-color: var(--color-ink);
+  background: var(--color-paper);
 }
 
-.upload-icon {
-  font-size: 2rem;
-  margin-bottom: var(--space-sm);
+.upload-seal {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto var(--space-md);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-paper);
+  border: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.image-upload-area:hover .upload-seal {
+  color: var(--color-text-primary);
+  border-color: var(--color-ink);
 }
 
 .upload-text {
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-primary);
-  margin-bottom: var(--space-xs);
+  margin-bottom: 2px;
 }
 
 .upload-hint {
-  font-size: var(--font-size-xs);
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
 .image-preview-area {
   position: relative;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: var(--rule-hair) solid var(--color-rule);
 }
 
 .image-preview {
@@ -126,16 +109,17 @@
   margin-top: var(--space-md);
 }
 
+/* The report-type buttons keep their label on one line. */
+.case-option {
+  white-space: nowrap;
+}
+
 @media (max-width: 580px) {
   .post-item-container {
     padding: var(--space-lg);
   }
 
   .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .type-selector {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

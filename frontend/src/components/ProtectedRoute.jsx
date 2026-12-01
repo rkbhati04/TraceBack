@@ -9,7 +9,7 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
     return (
       <div className="loading-container">
         <div className="loader"></div>
-        <p>Loading...</p>
+        <p>Loading…</p>
       </div>
     );
   }

@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { warmUp } from '../api';
+import Icon from '../components/Icon';
 import './Auth.css';
 
 const MAX_USERNAME = 50;
@@ -18,6 +20,7 @@ export default function RegisterPage() {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -26,6 +29,19 @@ export default function RegisterPage() {
     ? `/login?redirect=${encodeURIComponent(redirect)}`
     : '/login';
 
+  useEffect(() => {
+    warmUp();
+  }, []);
+
+  useEffect(() => {
+    if (!loading) {
+      setSlow(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError('');
@@ -33,7 +49,7 @@ export default function RegisterPage() {
 
   const describeError = (err) => {
     if (err.code === 'ECONNABORTED') {
-      return 'The server took too long to respond. Please try again.';
+      return 'The server is still waking up. Wait a few seconds and try again.';
     }
     if (!err.response) {
       return 'Unable to reach the server. Check your connection and try again.';
@@ -97,8 +113,10 @@ export default function RegisterPage() {
       <div className="auth-container animate-fade-in-up">
         <div className="auth-header">
           <Link to="/" className="auth-brand">
-            <span className="brand-icon">◈</span>
-            TraceBack
+            <span className="brand-mark">
+              <Icon name="brand" size={18} strokeWidth={1.6} />
+            </span>
+            <span className="auth-brand-name">TraceBack</span>
           </Link>
           <h1>Create an account</h1>
           <p className="text-secondary">
@@ -106,6 +124,12 @@ export default function RegisterPage() {
           </p>
         </div>
 
+        {loading && slow && (
+          <div className="alert alert-info">
+            The server is waking up. This can take up to a minute on the free
+            plan, and your account will be created on its own.
+          </div>
+        )}
         {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit} className="auth-form" id="register-form" noValidate>
@@ -193,7 +217,7 @@ export default function RegisterPage() {
             id="btn-submit-register"
             disabled={loading}
           >
-            {loading ? 'Creating account...' : 'Create Account'}
+            {loading ? 'Creating account…' : 'Create Account'}
           </button>
         </form>
 

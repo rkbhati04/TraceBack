@@ -18,7 +18,7 @@ function PageLoader() {
   return (
     <div className="loading-container">
       <div className="loader"></div>
-      <p>Loading...</p>
+      <p>Loading…</p>
     </div>
   );
 }
@@ -38,7 +38,7 @@ function App() {
       <AuthProvider>
         <Suspense fallback={<PageLoader />}>
           <Routes>
-            {/* Auth pages — no navbar */}
+            {/* Auth pages, no navbar */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 

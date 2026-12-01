@@ -2,16 +2,25 @@ package com.traceback.backend.controller;
 
 import com.traceback.backend.dto.AuthRequest;
 import com.traceback.backend.dto.AuthResponse;
+import com.traceback.backend.dto.RegisterRequest;
+import com.traceback.backend.dto.UserResponseDTO;
+import com.traceback.backend.exception.TooManyRequestsException;
 import com.traceback.backend.model.User;
 import com.traceback.backend.security.JwtUtil;
+import com.traceback.backend.security.LoginRateLimiter;
 import com.traceback.backend.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -27,29 +36,61 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private LoginRateLimiter loginRateLimiter;
+
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest authRequest) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword())
-        );
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest authRequest,
+                                              HttpServletRequest request) {
+        // Key on IP + username so a single account cannot be brute-forced
+        // even if the forwarded client IP is spoofed.
+        String clientKey = clientIp(request) + "|" + authRequest.getUsername().trim().toLowerCase();
 
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+        if (!loginRateLimiter.isAllowed(clientKey)) {
+            throw new TooManyRequestsException(
+                    "Too many failed login attempts. Please try again in a few minutes.");
+        }
 
-        String jwt = jwtUtil.generateToken(authRequest.getUsername());
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            authRequest.getUsername(), authRequest.getPassword())
+            );
 
-        return ResponseEntity.ok(new AuthResponse(jwt));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            loginRateLimiter.reset(clientKey);
+
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+            String jwt = jwtUtil.generateToken(userDetails);
+
+            return ResponseEntity.ok(new AuthResponse(jwt));
+        } catch (AuthenticationException ex) {
+            loginRateLimiter.recordFailure(clientKey);
+            // Generic message: do not reveal whether the username exists.
+            throw new BadCredentialsException("Invalid username or password.");
+        }
     }
 
     @PostMapping("/register")
-    public ResponseEntity<User> register(@Valid @RequestBody User user) {
-        User registeredUser = userService.registerUser(user);
-        return ResponseEntity.ok(registeredUser);
+    public ResponseEntity<UserResponseDTO> register(@Valid @RequestBody RegisterRequest registerRequest) {
+        User registeredUser = userService.registerUser(registerRequest);
+
+        UserResponseDTO dto = UserResponseDTO.builder()
+                .id(registeredUser.getId())
+                .username(registeredUser.getUsername())
+                .email(registeredUser.getEmail())
+                .phoneNumber(registeredUser.getPhoneNumber())
+                .role(registeredUser.getRole())
+                .createdAt(registeredUser.getCreatedAt())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
 
     @GetMapping("/me")
-    public ResponseEntity<com.traceback.backend.dto.UserResponseDTO> getCurrentUser(java.security.Principal principal) {
+    public ResponseEntity<UserResponseDTO> getCurrentUser(java.security.Principal principal) {
         User user = userService.getUserByUsername(principal.getName());
-        com.traceback.backend.dto.UserResponseDTO dto = com.traceback.backend.dto.UserResponseDTO.builder()
+        UserResponseDTO dto = UserResponseDTO.builder()
                 .id(user.getId())
                 .username(user.getUsername())
                 .email(user.getEmail())
@@ -58,5 +99,17 @@ public class AuthController {
                 .createdAt(user.getCreatedAt())
                 .build();
         return ResponseEntity.ok(dto);
+    }
+
+    /**
+     * Best-effort client IP extraction. Render terminates TLS and sets
+     * X-Forwarded-For, so prefer the first address in that header.
+     */
+    private String clientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }

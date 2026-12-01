@@ -76,3 +76,12 @@ tmp/
 # Implementation Plans
 backend_plan.md
 backend_workflow_diagram.md
+SECRETS_BACKUP.txt
+
+# Local backend build output and runtime files
+backend/bin/
+backend/uploads/
+backend/backend_log.txt
+
+# Scratch notes
+traceback_design_mockup.md

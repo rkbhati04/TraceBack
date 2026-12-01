@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { itemsAPI, uploadAPI } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useAuthGate } from '../hooks/useAuthGate';
+import Icon from '../components/Icon';
 import { readPendingIntent, clearPendingIntent } from '../utils/pendingIntent';
 import './PostItem.css';
 
@@ -108,13 +109,13 @@ export default function PostItemPage() {
 
       // Upload image first if one was selected
       if (imageFile) {
-        setUploadProgress('Uploading image...');
+        setUploadProgress('Uploading image…');
         const uploadRes = await uploadAPI.uploadImage(imageFile);
         imageUrl = uploadRes.data.url;
       }
 
       // Submit the item
-      setUploadProgress('Posting item...');
+      setUploadProgress('Posting item…');
       const payload = {
         ...form,
         imageUrl: imageUrl,
@@ -143,28 +144,36 @@ export default function PostItemPage() {
   return (
     <div className="page-content">
       <div className="container">
-        <Link to="/" className="back-link">← Back to Browse</Link>
+        <Link to="/" className="back-link">
+          <Icon name="arrowLeft" size={16} /> Back to Browse
+        </Link>
 
         <div className="post-item-container animate-fade-in-up">
           <div className="post-item-header">
-            <h1 className="heading-2">Report an Item</h1>
+            <h1 className="heading-2">Report an item</h1>
             <p className="text-secondary">
-              Provide details about the item you've lost or found.
+              Tell us what you lost or found, and where it happened.
             </p>
           </div>
 
           {!isAuthenticated && (
-            <div className="alert alert-info mb-lg">
-              You're browsing as a guest. Fill out the form now — when you
-              submit, we'll save your draft and bring you back here after you
-              sign in.
+            <div className="notice notice--info mb-lg">
+              <Icon name="lock" size={18} className="notice-icon" />
+              <span>
+                <strong>Browsing as a guest.</strong> Fill out the form now. When
+                you submit, we’ll save your draft and bring you back here after
+                you sign in.
+              </span>
             </div>
           )}
 
           {restored && (
-            <div className="alert alert-success mb-lg">
-              Welcome back! Your draft was restored. Please re-attach your photo
-              if you added one, then submit.
+            <div className="notice notice--success mb-lg">
+              <Icon name="check" size={18} className="notice-icon" />
+              <span>
+                <strong>Draft restored.</strong> Please re-attach your photo if you
+                added one, then submit.
+              </span>
             </div>
           )}
 
@@ -172,24 +181,34 @@ export default function PostItemPage() {
 
           <form onSubmit={handleSubmit} id="post-item-form">
             {/* Type Selection */}
-            <div className="type-selector">
+            <div className="case-type">
               <button
                 type="button"
-                className={`type-btn ${form.type === 'LOST' ? 'active lost' : ''}`}
+                className={`case-option ${form.type === 'LOST' ? 'is-active is-lost' : ''}`}
                 onClick={() => setForm({ ...form, type: 'LOST' })}
                 id="type-lost"
               >
-                <span className="type-icon">🔍</span>
-                <span className="type-label">I Lost Something</span>
+                <span className="case-option-icon">
+                  <Icon name="lost" size={20} />
+                </span>
+                <span className="case-option-body">
+                  <span className="case-option-title">I lost something</span>
+                  <span className="case-option-desc">Open a lost report</span>
+                </span>
               </button>
               <button
                 type="button"
-                className={`type-btn ${form.type === 'FOUND' ? 'active found' : ''}`}
+                className={`case-option ${form.type === 'FOUND' ? 'is-active is-found' : ''}`}
                 onClick={() => setForm({ ...form, type: 'FOUND' })}
                 id="type-found"
               >
-                <span className="type-icon">📦</span>
-                <span className="type-label">I Found Something</span>
+                <span className="case-option-icon">
+                  <Icon name="found" size={20} />
+                </span>
+                <span className="case-option-body">
+                  <span className="case-option-title">I found something</span>
+                  <span className="case-option-desc">Log a found item</span>
+                </span>
               </button>
             </div>
 
@@ -240,7 +259,7 @@ export default function PostItemPage() {
                 name="description"
                 value={form.description}
                 onChange={handleChange}
-                placeholder="Provide a detailed description — color, brand, distinguishing features..."
+                placeholder="Provide a detailed description: colour, brand, distinguishing features."
                 rows={4}
               />
               {errors.description && (
@@ -269,7 +288,7 @@ export default function PostItemPage() {
 
               <div className="form-group">
                 <label className="form-label" htmlFor="post-date">
-                  Date Occurred <span className="required">*</span>
+                  Date occurred <span className="required">*</span>
                 </label>
                 <input
                   className={`form-input ${errors.dateOccurred ? 'error' : ''}`}
@@ -297,9 +316,11 @@ export default function PostItemPage() {
                   onClick={() => fileInputRef.current?.click()}
                   id="image-upload-area"
                 >
-                  <div className="upload-icon">📷</div>
+                  <div className="upload-seal">
+                    <Icon name="upload" size={26} />
+                  </div>
                   <p className="upload-text">Click to upload an image</p>
-                  <p className="upload-hint">JPG, PNG or WebP — max 5MB</p>
+                  <p className="upload-hint">JPG, PNG or WebP, max 5MB</p>
                 </div>
               ) : (
                 <div className="image-preview-area">
@@ -310,7 +331,7 @@ export default function PostItemPage() {
                     onClick={removeImage}
                     id="btn-remove-image"
                   >
-                    ✕ Remove
+                    <Icon name="x" size={14} /> Remove
                   </button>
                 </div>
               )}
@@ -333,10 +354,10 @@ export default function PostItemPage() {
               id="btn-submit-item"
             >
               {loading
-                ? uploadProgress || 'Posting...'
+                ? uploadProgress || 'Posting…'
                 : !isAuthenticated
-                  ? `Sign in & Post ${form.type} Item`
-                  : `Post ${form.type} Item`}
+                  ? `Sign in and post ${form.type === 'LOST' ? 'lost' : 'found'} item`
+                  : `Post ${form.type === 'LOST' ? 'lost' : 'found'} item`}
             </button>
           </form>
         </div>

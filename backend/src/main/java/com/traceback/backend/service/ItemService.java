@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 
 import com.traceback.backend.dto.ItemRequestDTO;
 import com.traceback.backend.dto.ItemResponseDTO;
-import com.traceback.backend.dto.UserResponseDTO;
+import com.traceback.backend.dto.PublicUserDTO;
 import com.traceback.backend.exception.ResourceNotFoundException;
 import com.traceback.backend.model.Item;
 import com.traceback.backend.model.User;
@@ -76,13 +76,10 @@ public class ItemService {
     }
 
     public ItemResponseDTO mapToDTO(Item item) {
-        UserResponseDTO userDto = UserResponseDTO.builder()
+        // Only expose non-sensitive reporter fields on public item endpoints.
+        PublicUserDTO userDto = PublicUserDTO.builder()
             .id(item.getReporter().getId())
             .username(item.getReporter().getUsername())
-            .email(item.getReporter().getEmail())
-            .phoneNumber(item.getReporter().getPhoneNumber())
-            .role(item.getReporter().getRole())
-            .createdAt(item.getReporter().getCreatedAt())
             .build();
 
         return ItemResponseDTO.builder()

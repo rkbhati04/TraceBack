@@ -24,7 +24,7 @@ public class ItemResponseDTO {
     private LocalDate dateOccurred;
     private ItemStatus status;
     private String imageUrl;
-    private UserResponseDTO reporter;
+    private PublicUserDTO reporter;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { warmUp } from '../api';
+import Icon from '../components/Icon';
 import { safeRedirectPath } from '../utils/pendingIntent';
 import './Auth.css';
 
@@ -11,6 +13,7 @@ export default function LoginPage() {
   const [form, setForm] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -26,6 +29,22 @@ export default function LoginPage() {
     ? `/register?redirect=${encodeURIComponent(searchParams.get('redirect'))}`
     : '/register';
 
+  // Start waking the backend as soon as the form appears, so the sign in
+  // request usually meets a warm instance.
+  useEffect(() => {
+    warmUp();
+  }, []);
+
+  // If the request is still pending after a few seconds, say why.
+  useEffect(() => {
+    if (!loading) {
+      setSlow(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError('');
@@ -33,7 +52,7 @@ export default function LoginPage() {
 
   const describeError = (err) => {
     if (err.code === 'ECONNABORTED') {
-      return 'The server took too long to respond. Please try again.';
+      return 'The server is still waking up. Wait a few seconds and try again.';
     }
     if (!err.response) {
       return 'Unable to reach the server. Check your connection and try again.';
@@ -76,8 +95,10 @@ export default function LoginPage() {
       <div className="auth-container animate-fade-in-up">
         <div className="auth-header">
           <Link to="/" className="auth-brand">
-            <span className="brand-icon">◈</span>
-            TraceBack
+            <span className="brand-mark">
+              <Icon name="brand" size={18} strokeWidth={1.6} />
+            </span>
+            <span className="auth-brand-name">TraceBack</span>
           </Link>
           <h1>Welcome back</h1>
           <p className="text-secondary">Sign in to your account to continue</p>
@@ -86,7 +107,13 @@ export default function LoginPage() {
         {successMessage && <div className="alert alert-success">{successMessage}</div>}
         {cameFromProtectedPage && (
           <div className="alert alert-info">
-            Please sign in to continue — we'll take you right back.
+            Sign in to continue. We’ll take you right back.
+          </div>
+        )}
+        {loading && slow && (
+          <div className="alert alert-info">
+            The server is waking up. This can take up to a minute on the free
+            plan, and your sign in will finish on its own.
           </div>
         )}
         {error && <div className="alert alert-error">{error}</div>}
@@ -134,12 +161,12 @@ export default function LoginPage() {
             id="btn-submit-login"
             disabled={loading}
           >
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
 
         <p className="auth-footer">
-          Don't have an account?{' '}
+          Don’t have an account?{' '}
           <Link to={registerHref} className="auth-link">Create one</Link>
         </p>
       </div>

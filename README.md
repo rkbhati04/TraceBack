@@ -94,6 +94,22 @@ TraceBack/
 
 ---
 
+## 📦 Static Catalogue Mode
+
+The public browse experience is currently **fully static** so it loads with
+zero API requests and works even when the Spring Boot API is unavailable.
+
+* Item data lives in `frontend/src/data/items.js` — edit that array to change
+  the catalogue, then redeploy.
+* Item images live in `frontend/public/images/`.
+* `frontend/src/config.js` exports `STATIC_MODE`. While it is `true`, a
+  stored session is trusted from the JWT payload instead of calling
+  `/auth/me` on load.
+* Set `STATIC_MODE = false` to always revalidate the session against the
+  API. Account actions still call the API either way.
+
+---
+
 ## 🛠️ Local Development Setup
 
 ### 1. Database & Cloud Setup (Supabase)

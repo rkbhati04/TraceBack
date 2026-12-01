@@ -75,7 +75,7 @@ export function AuthProvider({ children }) {
           })
           .finally(() => setLoading(false));
       } else {
-        // Token expired — clean up
+        // Token expired. Clean up
         clearSession();
         setLoading(false);
       }

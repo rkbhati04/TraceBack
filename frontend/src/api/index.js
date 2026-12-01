@@ -1,14 +1,22 @@
 import axios from 'axios';
 
+// The backend runs on a free tier that sleeps after a period of inactivity.
+// A cold start can take 30 to 60 seconds, so a short timeout guarantees a
+// failure exactly when the visitor first needs the server. Use a generous
+// default and an even longer budget for sign in and registration, which are
+// the first requests a returning visitor makes.
+const DEFAULT_TIMEOUT = 20000;
+const AUTH_TIMEOUT = 75000;
+
 const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000,
+  timeout: DEFAULT_TIMEOUT,
 });
 
-// Request interceptor — attach JWT token from localStorage
+// Request interceptor: attach JWT token from localStorage
 API.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('traceback_token');
@@ -20,7 +28,7 @@ API.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor — handle 401 (expired token, etc.)
+// Response interceptor: handle 401 (expired token, etc.)
 API.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -33,7 +41,7 @@ API.interceptors.response.use(
       url.includes('/auth/me');
 
     if (error.response && error.response.status === 401 && !isAuthEndpoint) {
-      // Token may be expired — clean up and redirect to login
+      // Token may be expired. Clean up and redirect to login
       localStorage.removeItem('traceback_token');
       localStorage.removeItem('traceback_user');
       // Only redirect if not already on an auth page, and remember where
@@ -49,11 +57,20 @@ API.interceptors.response.use(
 
 export default API;
 
+// Wake the free-tier server before the visitor submits a form. Fire and
+// forget: the request either warms the instance or fails harmlessly.
+let warmUpRequest = null;
+export const warmUp = () => {
+  if (warmUpRequest) return warmUpRequest;
+  warmUpRequest = API.get('/items', { timeout: AUTH_TIMEOUT }).catch(() => {});
+  return warmUpRequest;
+};
+
 // ========== Auth API ==========
 export const authAPI = {
-  login: (credentials) => API.post('/auth/login', credentials),
-  register: (userData) => API.post('/auth/register', userData),
-  me: () => API.get('/auth/me'),
+  login: (credentials) => API.post('/auth/login', credentials, { timeout: AUTH_TIMEOUT }),
+  register: (userData) => API.post('/auth/register', userData, { timeout: AUTH_TIMEOUT }),
+  me: () => API.get('/auth/me', { timeout: AUTH_TIMEOUT }),
 };
 
 // ========== Items API ==========
