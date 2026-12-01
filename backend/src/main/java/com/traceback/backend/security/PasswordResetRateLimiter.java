@@ -1,5 +1,6 @@
 package com.traceback.backend.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayDeque;
@@ -12,16 +13,25 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * This stops one caller from using the endpoint as an email cannon. State is
  * process-local, which is adequate for the current single-instance
- * deployment.
+ * deployment. The cap and window are configurable so a shared network (many
+ * users behind one public IP) can be given more headroom without a code
+ * change.
  */
 @Component
 public class PasswordResetRateLimiter {
 
-    private static final int MAX_REQUESTS = 3;
-    private static final long WINDOW_MS = 15 * 60 * 1000L;
     private static final int MAX_TRACKED_CLIENTS = 10_000;
 
+    private final int maxRequests;
+    private final long windowMs;
     private final Map<String, Deque<Long>> requests = new ConcurrentHashMap<>();
+
+    public PasswordResetRateLimiter(
+            @Value("${app.password-reset.max-requests:20}") int maxRequests,
+            @Value("${app.password-reset.window-minutes:15}") long windowMinutes) {
+        this.maxRequests = maxRequests;
+        this.windowMs = windowMinutes * 60 * 1000L;
+    }
 
     public boolean isAllowed(String key) {
         Deque<Long> attempts = requests.get(key);
@@ -31,7 +41,7 @@ public class PasswordResetRateLimiter {
         long now = System.currentTimeMillis();
         synchronized (attempts) {
             prune(attempts, now);
-            return attempts.size() < MAX_REQUESTS;
+            return attempts.size() < maxRequests;
         }
     }
 
@@ -48,7 +58,7 @@ public class PasswordResetRateLimiter {
     }
 
     private void prune(Deque<Long> attempts, long now) {
-        while (!attempts.isEmpty() && now - attempts.peekFirst() > WINDOW_MS) {
+        while (!attempts.isEmpty() && now - attempts.peekFirst() > windowMs) {
             attempts.pollFirst();
         }
     }
