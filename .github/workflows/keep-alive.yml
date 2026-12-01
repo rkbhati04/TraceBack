@@ -17,6 +17,10 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  # Run once when this file changes, so the setup can be verified.
+  push:
+    paths:
+      - '.github/workflows/keep-alive.yml'
 
 permissions:
   contents: read
