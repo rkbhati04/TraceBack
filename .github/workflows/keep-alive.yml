@@ -1,0 +1,46 @@
+name: Keep backend awake
+
+# Render's free web services sleep after about 15 minutes without traffic.
+# A cold start then takes 30-90 seconds, which is exactly when a visitor
+# tries to sign in. This workflow pings the API every 5 minutes (GitHub's
+# minimum schedule interval) so the instance stays warm.
+#
+# Notes:
+# - Scheduled workflows only run on the default branch.
+# - GitHub can delay a scheduled run by a few minutes under load, so an
+#   occasional cold start is still possible. The frontend warms the API on
+#   the sign-in page and allows up to 75 seconds for the request.
+# - GitHub disables schedules after 60 days without repository activity;
+#   any commit re-enables them.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the public items endpoint
+        run: |
+          url="https://traceback-8ut8.onrender.com/items"
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "$url" || true)
+            if [ "$code" = "200" ]; then
+              echo "API is awake (attempt $attempt, HTTP $code)."
+              exit 0
+            fi
+            echo "Attempt $attempt returned HTTP ${code:-none}; retrying in 20s."
+            sleep 20
+          done
+          echo "API did not return 200 after 3 attempts." >&2
+          exit 1
