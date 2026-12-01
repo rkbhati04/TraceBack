@@ -176,7 +176,7 @@ export default function ItemDetailPage() {
               <div className="detail-actions">
                 {canClaim && !claimSuccess && (
                   <button
-                    className="btn btn-found btn-lg"
+                    className={`btn ${showClaimForm ? 'btn-outline' : 'btn-primary'} btn-lg`}
                     onClick={handleClaimClick}
                     id="btn-submit-claim"
                   >
@@ -185,10 +185,7 @@ export default function ItemDetailPage() {
                   </button>
                 )}
                 {canClaim && !claimSuccess && !isAuthenticated && (
-                  <p
-                    className="text-muted"
-                    style={{ fontSize: 'var(--text-sm)', marginTop: 'var(--space-sm)' }}
-                  >
+                  <p className="detail-claim-hint">
                     You’ll be asked to sign in to claim this item.
                   </p>
                 )}
