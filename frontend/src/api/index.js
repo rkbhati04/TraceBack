@@ -71,6 +71,10 @@ export const authAPI = {
   login: (credentials) => API.post('/auth/login', credentials, { timeout: AUTH_TIMEOUT }),
   register: (userData) => API.post('/auth/register', userData, { timeout: AUTH_TIMEOUT }),
   me: () => API.get('/auth/me', { timeout: AUTH_TIMEOUT }),
+  forgotPassword: (email) =>
+    API.post('/auth/forgot-password', { email }, { timeout: AUTH_TIMEOUT }),
+  resetPassword: (token, password) =>
+    API.post('/auth/reset-password', { token, password }, { timeout: AUTH_TIMEOUT }),
 };
 
 // ========== Items API ==========

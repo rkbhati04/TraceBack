@@ -156,17 +156,6 @@ export default function PostItemPage() {
             </p>
           </div>
 
-          {!isAuthenticated && (
-            <div className="notice notice--info mb-lg">
-              <Icon name="lock" size={18} className="notice-icon" />
-              <span>
-                <strong>Browsing as a guest.</strong> Fill out the form now. When
-                you submit, we’ll save your draft and bring you back here after
-                you sign in.
-              </span>
-            </div>
-          )}
-
           {restored && (
             <div className="notice notice--success mb-lg">
               <Icon name="check" size={18} className="notice-icon" />

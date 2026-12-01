@@ -153,6 +153,11 @@ export default function LoginPage() {
               maxLength={MAX_PASSWORD}
               required
             />
+            <div className="auth-forgot-row">
+              <Link to="/forgot-password" className="auth-link">
+                Forgot password?
+              </Link>
+            </div>
           </div>
 
           <button

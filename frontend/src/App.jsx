@@ -9,6 +9,8 @@ import DashboardPage from './pages/DashboardPage';
 // route is split into its own chunk and only downloaded when visited.
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const ItemDetailPage = lazy(() => import('./pages/ItemDetailPage'));
 const PostItemPage = lazy(() => import('./pages/PostItemPage'));
 const MyClaimsPage = lazy(() => import('./pages/MyClaimsPage'));
@@ -41,6 +43,8 @@ function App() {
             {/* Auth pages, no navbar */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             {/* Pages with navbar */}
             <Route

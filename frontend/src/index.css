@@ -650,23 +650,11 @@ select.form-input {
 }
 
 .case-option.is-active {
-  border-color: var(--color-ink);
-}
-
-.case-option.is-active.is-lost {
-  background: var(--color-paper-2);
-}
-
-.case-option.is-active.is-lost .case-option-icon {
-  color: var(--color-ink);
-}
-
-.case-option.is-active.is-found {
   background: var(--color-accent-soft);
   border-color: var(--color-accent);
 }
 
-.case-option.is-active.is-found .case-option-icon {
+.case-option.is-active .case-option-icon {
   color: var(--color-accent-soft-ink);
 }
 
