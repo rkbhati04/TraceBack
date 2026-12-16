@@ -1,6 +1,8 @@
 package com.traceback.backend.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -56,12 +58,13 @@ public class Item {
     @Column(name = "image_url")
     private String imageUrl;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reporter_id", nullable = false)
     @JsonIgnoreProperties({"reportedItems", "claims"})
     private User reporter;
 
-    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "item")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JsonIgnoreProperties("item")
     @Builder.Default
     private List<Claim> claims = new ArrayList<>();

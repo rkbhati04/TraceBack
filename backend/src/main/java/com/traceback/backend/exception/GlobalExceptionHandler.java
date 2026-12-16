@@ -1,6 +1,8 @@
 package com.traceback.backend.exception;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.dao.PermissionDeniedDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
@@ -31,6 +33,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnauthorizedActionException.class)
     public ResponseEntity<Map<String,Object>> handleUnauthorizedActionException(UnauthorizedActionException ex){
         return new ResponseEntity<>(body(HttpStatus.FORBIDDEN, ex.getMessage()), HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler({AccessDeniedException.class, PermissionDeniedDataAccessException.class})
+    public ResponseEntity<Map<String,Object>> handleAccessDenied(Exception ex) {
+        return new ResponseEntity<>(body(HttpStatus.FORBIDDEN, "Access denied."), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(DuplicateResourceException.class)

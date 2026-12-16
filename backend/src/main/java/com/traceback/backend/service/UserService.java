@@ -3,6 +3,7 @@ package com.traceback.backend.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.traceback.backend.security.RlsProtected;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.traceback.backend.dto.RegisterRequest;
@@ -56,19 +57,23 @@ public class UserService {
         return repo.save(user);
     }
 
+    @RlsProtected
     public List<User> getUsers() {
         return repo.findAll();
     }
 
+    @RlsProtected
     public User getUserById(Long id) {
         return findUserOrThrow(id);
     }
 
+    @RlsProtected
     public User getUserByUsername(String username) {
         return repo.findByUsername(username)
             .orElseThrow(() -> new ResourceNotFoundException("User not found with username " + username));
     }
 
+    @RlsProtected
     public User getUserByEmail(String email) {
         return repo.findByEmail(email)
             .orElseThrow(() -> new ResourceNotFoundException("User not found with email " + email));
@@ -78,6 +83,7 @@ public class UserService {
      * Update mutable profile fields. Role and username are intentionally not
      * editable through this path, so a caller cannot escalate privileges.
      */
+    @RlsProtected
     public User updateUser(Long id, User newUserDetails) {
         User user = findUserOrThrow(id);
 
@@ -87,6 +93,7 @@ public class UserService {
         return repo.save(user);
     }
 
+    @RlsProtected
     public void deleteUser(Long id) {
         User user = findUserOrThrow(id);
         repo.delete(user);

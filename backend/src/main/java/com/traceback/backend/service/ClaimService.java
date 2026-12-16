@@ -2,6 +2,7 @@ package com.traceback.backend.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.traceback.backend.security.RlsProtected;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,6 +21,7 @@ import com.traceback.backend.repository.ItemRepository;
 import com.traceback.backend.repository.UserRepository;
 
 @Service
+@RlsProtected
 public class ClaimService {
 
     @Autowired

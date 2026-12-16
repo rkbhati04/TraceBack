@@ -85,3 +85,12 @@ backend/backend_log.txt
 
 # Scratch notes
 traceback_design_mockup.md
+
+# Local test database and private runtime configuration
+.local/
+.env
+.env.*
+!.env.example
+
+# Supabase CLI cache
+/supabase/.temp/
