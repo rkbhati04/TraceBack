@@ -2,6 +2,7 @@ package com.traceback.backend.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.traceback.backend.security.RlsProtected;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -9,12 +10,16 @@ import com.traceback.backend.dto.ItemRequestDTO;
 import com.traceback.backend.dto.ItemResponseDTO;
 import com.traceback.backend.dto.PublicUserDTO;
 import com.traceback.backend.exception.ResourceNotFoundException;
+import com.traceback.backend.exception.UnauthorizedActionException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import com.traceback.backend.model.Item;
 import com.traceback.backend.model.User;
 import com.traceback.backend.repository.ItemRepository;
 import com.traceback.backend.repository.UserRepository;
 
 @Service
+@RlsProtected
 public class ItemService {
 
     @Autowired
@@ -57,12 +62,14 @@ public class ItemService {
 
     public void deleteItem(Long id) {
         Item item = findItemOrThrow(id);
+        requireOwnerOrAdmin(item);
         repo.delete(item);
     }
 
     public ItemResponseDTO update(Long id, ItemRequestDTO itemDto) {
         Item item = findItemOrThrow(id);
         
+        requireOwnerOrAdmin(item);
         item.setTitle(itemDto.getTitle());
         item.setDescription(itemDto.getDescription());
         item.setType(itemDto.getType());
@@ -75,11 +82,23 @@ public class ItemService {
         return mapToDTO(updatedItem);
     }
 
+    private void requireOwnerOrAdmin(Item item) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean admin = auth != null && auth.getAuthorities().stream()
+            .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        boolean owner = auth != null && userRepository.findByUsername(auth.getName())
+            .map(user -> user.getId().equals(item.getReporter().getId())).orElse(false);
+        if (!admin && !owner) {
+            throw new UnauthorizedActionException("Only the reporter or an admin can change this item");
+        }
+    }
+
     public ItemResponseDTO mapToDTO(Item item) {
         // Only expose non-sensitive reporter fields on public item endpoints.
         PublicUserDTO userDto = PublicUserDTO.builder()
             .id(item.getReporter().getId())
-            .username(item.getReporter().getUsername())
+            .username(userRepository.findPublicUsernameById(item.getReporter().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Reporter not found")))
             .build();
 
         return ItemResponseDTO.builder()

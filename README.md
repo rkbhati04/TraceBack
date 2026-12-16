@@ -157,3 +157,7 @@ npm run dev
 
 ---
 *Built with ❤️ using Spring Boot and React.*
+
+## Database row isolation
+
+The backend uses transaction-scoped PostgreSQL RLS for private profiles, claims, and owner-only item writes. Public lost/found listing reads and admin review are preserved. Apply the database migration before deploying the backend; [backend/RLS.md](backend/RLS.md) documents the access rules, rollout, and tests.
