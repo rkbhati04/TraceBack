@@ -1,29 +1,16 @@
 name: Keep backend awake
 
-# Render's free web services sleep after about 15 minutes without traffic.
-# A cold start then takes 30-90 seconds, which is exactly when a visitor
-# tries to sign in. This workflow pings the API every 5 minutes (GitHub's
-# minimum schedule interval) so the instance stays warm.
-#
-# Notes:
-# - Scheduled workflows only run on the default branch.
-# - GitHub can delay a scheduled run by a few minutes under load, so an
-#   occasional cold start is still possible. The frontend warms the API on
-#   the sign-in page and allows up to 75 seconds for the request.
-# - GitHub disables schedules after 60 days without repository activity;
-#   any commit re-enables them.
-
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # Every five minutes, offset from the top of the hour. GitHub can delay runs.
+    - cron: '2-59/5 * * * *'
   workflow_dispatch:
-  # Run once when this file changes, so the setup can be verified.
   push:
+    branches: [main]
     paths:
       - '.github/workflows/keep-alive.yml'
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: keep-alive
@@ -32,19 +19,61 @@ concurrency:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Three 180s requests, two waits of at most 120s and a minute of overhead.
+    timeout-minutes: 14
     steps:
-      - name: Ping the public items endpoint
+      - name: Check backend liveness
+        shell: python
         run: |
-          url="https://traceback-8ut8.onrender.com/items"
-          for attempt in 1 2 3; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "$url" || true)
-            if [ "$code" = "200" ]; then
-              echo "API is awake (attempt $attempt, HTTP $code)."
-              exit 0
-            fi
-            echo "Attempt $attempt returned HTTP ${code:-none}; retrying in 20s."
-            sleep 20
-          done
-          echo "API did not return 200 after 3 attempts." >&2
-          exit 1
+          import math
+          import re
+          import time
+          from email.utils import parsedate_to_datetime
+          from http.client import HTTPException
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+
+          url = "https://traceback-8ut8.onrender.com/health"
+
+          def retry_after(value):
+              if not value:
+                  return 0
+              try:
+                  if value.isdecimal():
+                      return int(value)
+                  return max(0, math.ceil(parsedate_to_datetime(value).timestamp() - time.time()))
+              except (ValueError, TypeError, OverflowError):
+                  return 0
+
+          for attempt in range(1, 4):
+              start = time.monotonic()
+              wait = 0
+              try:
+                  with urlopen(url, timeout=180) as response:
+                      if response.status == 200 and response.read(3) == b"OK":
+                          print(f"Backend awake (HTTP 200, attempt {attempt}, {time.monotonic() - start:.1f}s).")
+                          break
+                      reason = f"HTTP {response.status}, unexpected health response"
+              except HTTPError as error:
+                  with error:
+                      wait = retry_after(error.headers.get("Retry-After"))
+                      reason = f"HTTP {error.code}"
+                      if "Retry-After" in error.headers:
+                          reason += f", Retry-After wait {wait}s"
+                      for name in ("Rndr-Id", "CF-Ray"):
+                          value = error.headers.get(name, "")
+                          if re.fullmatch(r"[A-Za-z0-9-]{1,80}", value):
+                              reason += f", {name}={value}"
+                      if error.code not in (408, 429) and error.code < 500:
+                          raise SystemExit(f"Health endpoint returned {reason}. Check the route and permissions.")
+              except (OSError, HTTPException) as error:
+                  reason = type(error).__name__
+
+              print(f"Attempt {attempt}: {reason} after {time.monotonic() - start:.1f}s.", flush=True)
+              if attempt == 3:
+                  raise SystemExit("Health check failed after three attempts.")
+              if wait > 120:
+                  raise SystemExit("Retry-After exceeds this run's retry budget. Deferring to a later run.")
+              delay = max(wait, 30 * 2 ** (attempt - 1))
+              print(f"Retrying in {delay}s.", flush=True)
+              time.sleep(delay)
